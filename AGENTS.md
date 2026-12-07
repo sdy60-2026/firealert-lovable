@@ -34,3 +34,5 @@ use the editor.
 - Import Leaflet inside the map mounting effect; its browser dependencies must not execute during SSR.
 - Keep simulation state in the home screen without persistence or backend calls because this prototype is entirely fictional.
 - Define visual tokens and device styles in the global stylesheet so all screens share the same semantic design system.
+- Phone simulator screens are switched by local `screen` state in the home route, independent of scenario state, so scenario changes never reset the current phone screen.
+- Sensor selection and measurements on the phone map live in Leaflet marker popups, keeping readings progressively disclosed without a separate selection panel.

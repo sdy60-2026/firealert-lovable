@@ -30,7 +30,7 @@ export default function AreaMap({ scenario, selected, timestamp, onSelect, recen
         const s = scenarios[scenario];
         for (const station of stations) {
           const marker = L.marker([station.lat, station.lng], { icon: L.divIcon({ className: `station-marker ${s.tone} ${station.id === selected ? 'selected' : ''}`, html: `<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 19V9m-4 10h8M8 5a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M5 2a10 10 0 0 0 0 14M19 2a10 10 0 0 1 0 14"/><circle cx="12" cy="7" r="2"/></svg></span>`, iconSize: [42, 42], iconAnchor: [21, 21] }) });
-          marker.bindPopup(`<div class="sensor-popup"><b>${station.name} · ${station.code}</b><p>Προσομοιωμένα δεδομένα</p><p>${station.description}</p><p>${s.temperature}°C · Υγρασία ${s.humidity}%</p><p>Καπνός: ${s.smoke ? 'Ανιχνεύτηκε' : 'Δεν ανιχνεύτηκε'}</p><p>Μέτρηση: ${timestamp}</p></div>`);
+          marker.bindPopup(`<div class="sensor-popup"><b>${station.name} · ${station.code}</b><p>Προσομοιωμένα δεδομένα</p><p>${station.description}</p><p>Θερμοκρασία: ${s.temperature}°C</p><p>Υγρασία: ${s.humidity}%</p><p>Καπνός: ${s.smoke ? 'Ανιχνεύτηκε' : 'Δεν ανιχνεύτηκε'}</p><p>Τελευταία μέτρηση: ${timestamp}</p></div>`);
           marker.on('click', () => selectRef.current(station.id));
           marker.addTo(layer.current);
           marker.getElement()?.setAttribute('aria-label', `Αισθητήρας ${station.name}`);

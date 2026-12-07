@@ -17,3 +17,12 @@ describe('FireAlert simulation rules', () => {
     for (const station of stations) { expect(station.lat).toBeGreaterThan(35.4); expect(station.lat).toBeLessThan(35.6); }
   });
 });
+import { phoneSafety } from '@/lib/firealert';
+describe('Phone screens content', () => {
+  it('uses the Figma wording for the possible-fire home screen', () => {
+    expect(scenarios.possible.alertTitle).toBe('Πιθανός κίνδυνος πυρκαγιάς');
+    expect(scenarios.possible.area).toBe('Ένδειξη καπνού στα Περιβόλια');
+    expect(scenarios.possible.confirmation).toBe('Μη επιβεβαιωμένο συμβάν');
+  });
+  it('lists the five safety instructions', () => { expect(phoneSafety).toHaveLength(5); });
+});

@@ -1,10 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
-import { Activity, Bell, BatteryFull, Check, CheckCheck, CircleCheck, Clock3, CloudFog, Droplets, Flame, Info, LocateFixed, MapPin, Radio, Settings2, ShieldCheck, Smartphone, TriangleAlert, Watch, Wifi, X, Phone, Footprints, House, Wind } from 'lucide-react';
+import { Activity, Bell, BatteryFull, Check, CheckCheck, CircleCheck, Flame, Info, LocateFixed, MapPin, Radio, Settings2, ShieldCheck, Smartphone, Map as MapIcon, ArrowLeft, Megaphone, TriangleAlert, Watch, Wifi, X, Phone, Footprints, House, Wind } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import AreaMap from '@/components/firealert/AreaMap';
-import { scenarios, stations, type ScenarioId } from '@/lib/firealert';
+import { scenarios, phoneSafety, incidentArea, type ScenarioId, type PhoneScreen } from '@/lib/firealert';
 
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [
@@ -30,8 +30,8 @@ function Index() {
   const [timestamp, setTimestamp] = useState('13:20:00');
   const [panel, setPanel] = useState<'safety' | 'about' | null>(null);
   const [recenter, setRecenter] = useState(0);
+  const [screen, setScreen] = useState<PhoneScreen>('home');
   const current = scenarios[scenario];
-  const station = stations.find(s => s.id === selected) ?? stations[0];
   const StatusIcon = scenario === 'normal' ? ShieldCheck : TriangleAlert;
   function changeScenario(next: ScenarioId) {
     setScenario(next); setAcknowledged(false); setNotificationVersion(v => v + 1);
@@ -50,16 +50,18 @@ function Index() {
           <div className="section-label"><span><Smartphone size={16} />Εφαρμογή κινητού</span><span className="connection-label"><i /> Ζωντανή προσομοίωση</span></div>
           <div className="phone"><div className="phone-screen">
             <div className="phone-status"><span>{timestamp.slice(0,5)}</span><div className="phone-island" /><span className="flex items-center gap-1"><Activity size={12} /><Wifi size={12} /><BatteryFull size={17} /></span></div>
-            <div className="phone-top"><div><div className="phone-brand"><Flame size={23} />FireAlert</div><div className="phone-location"><MapPin size={11} />Χανιά, Κρήτη · Προσομοίωση</div></div><Bell size={20} className="text-muted-foreground" /></div>
+            <div className="phone-top"><div><div className="phone-brand"><Flame size={23} />FireAlert</div><div className="phone-location">Προστασία από πυρκαγιές · Προσομοίωση</div></div><Bell size={20} className="text-muted-foreground" /></div>
+            <div className="phone-body" data-testid={`phone-screen-${screen}`}>
             <div className={`risk-banner ${current.tone}`} role="status"><StatusIcon size={25} className="shrink-0" /><div><strong>{current.status}</strong><p>{current.label}</p></div>{acknowledged && <CheckCheck size={18} className="ml-auto shrink-0" aria-label="Η ειδοποίηση ελήφθη" />}</div>
+            {screen === 'home' && <div className="phone-section"><div className={`home-alert ${current.tone}`}><h3>{current.alertTitle}</h3><p><MapPin size={12} />{current.area}</p><p><TriangleAlert size={12} />{current.level}</p><p><Info size={12} />{current.confirmation}</p></div><Button className="safety-button" onClick={() => setScreen('map')}><MapIcon />Προβολή στον χάρτη</Button></div>}
+            {screen === 'map' && <><h3 className="screen-title">Χάρτης περιοχής – Χανιά</h3>
             <div className="map-wrapper"><AreaMap scenario={scenario} selected={selected} timestamp={timestamp} onSelect={setSelected} recenter={recenter} /><div className="map-badge"><Radio size={12} className="text-safe" />3 αισθητήρες · Προσομοίωση</div><Button className="map-recenter" variant="outline" size="icon" title="Κεντράρισμα χάρτη" aria-label="Κεντράρισμα χάρτη" onClick={() => setRecenter(v => v+1)}><LocateFixed /></Button></div>
             <div className="map-legend"><span><i className="legend-dot" />Η θέση σας (εικονική)</span><span><Radio size={11} className="legend-sensor" />Σταθμός αισθητήρων</span></div>
-            <div className="sensor-details"><div className="sensor-heading"><h3>Περιβαλλοντικές μετρήσεις</h3><span>Προσομοιωμένα δεδομένα</span></div>
-              <div className="sensor-tabs" aria-label="Επιλογή σταθμού">{stations.map(s => <Button key={s.id} variant="outline" aria-pressed={selected === s.id} onClick={() => setSelected(s.id)}>{s.name}</Button>)}</div>
-              <div className="readings" aria-live="polite"><div className="reading"><div className="reading-label"><Flame size={12} />Θερμοκρασία</div><strong>{current.temperature}<small> °C</small></strong></div><div className="reading"><div className="reading-label"><Droplets size={12} />Υγρασία</div><strong>{current.humidity}<small> %</small></strong></div><div className={`reading smoke ${current.tone}`}><div className="reading-label"><CloudFog size={12} />Καπνός</div><strong>{current.smoke ? <TriangleAlert size={13} /> : <Check size={13} />}{current.smoke ? 'Ανιχνεύτηκε' : 'Δεν ανιχνεύτηκε'}</strong></div></div>
-              <div className="measurement-note"><MapPin size={10} />{station.description} · {station.code}</div><div className="measurement-note"><Clock3 size={10} />Τελευταία μέτρηση: {timestamp} · Εικονική μέτρηση</div>
+            <div className="phone-section"><Button className="safety-button" onClick={() => setScreen('safety')}><ShieldCheck />Οδηγίες προστασίας</Button><Button variant="outline" className="safety-button" onClick={() => setScreen('home')}><House />Επιστροφή στην αρχική οθόνη</Button></div></>}
+            {screen === 'safety' && <div className="phone-section"><h3 className="screen-title">Οδηγίες προστασίας</h3><ul className="phone-list">{phoneSafety.map(t => <li key={t}><ShieldCheck size={14} />{t}</li>)}</ul><Button className="safety-button" onClick={() => setScreen('warnings')}><Megaphone />Έλεγχος επίσημων προειδοποιήσεων</Button><Button variant="outline" className="safety-button" onClick={() => setScreen('map')}><ArrowLeft />Επιστροφή στον χάρτη</Button><Button variant="outline" className="safety-button" onClick={() => setScreen('home')}><House />Επιστροφή στην αρχική οθόνη</Button></div>}
+            {screen === 'warnings' && <div className="phone-section"><h3 className="screen-title">Επίσημες προειδοποιήσεις</h3><div className="home-alert"><p><MapPin size={12} />Περιοχή: {incidentArea(scenario)}</p><p><Info size={12} />Εκπαιδευτική προσομοίωση.</p><p><X size={12} />Δεν γίνεται ζωντανός έλεγχος 112.</p><p><Phone size={12} />Για πραγματικές προειδοποιήσεις συμβουλευτείτε το 112 και την Πολιτική Προστασία.</p></div><Button variant="outline" className="safety-button" onClick={() => setScreen('map')}><ArrowLeft />Επιστροφή στον χάρτη</Button><Button variant="outline" className="safety-button" onClick={() => setScreen('home')}><House />Επιστροφή στην αρχική οθόνη</Button></div>}
             </div>
-            <div className="phone-bottom"><Button variant="default" className="safety-button" onClick={() => setPanel('safety')}><ShieldCheck />Οδηγίες προστασίας</Button><div className="home-indicator" /></div>
+            <div className="phone-bottom"><div className="home-indicator" /></div>
           </div></div>
         </section>
         <aside className="right-column">
